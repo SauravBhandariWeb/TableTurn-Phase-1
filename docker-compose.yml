@@ -1,8 +1,4 @@
-# Local development services for TableTurn Phase 1 (PostgreSQL + Redis)
-# Usage:
-#   1. Copy .env.example to .env and set POSTGRES_DB, POSTGRES_USER, POSTGRES_PASSWORD.
-#   2. Run: docker compose up -d
-#   3. Check status: docker compose ps
+# TableTurn local development services
 
 services:
   postgres:
@@ -37,6 +33,26 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: tableturn-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      CORS_ORIGIN: http://localhost:5173
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
 volumes:
   tableturn_postgres_data:
