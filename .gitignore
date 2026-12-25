@@ -2,11 +2,24 @@
 node_modules/
 .pnp
 .pnp.js
+.pnp.*
+jspm_packages/
+web_modules/
+bower_components/
 
 # Build outputs
 dist/
 build/
+.next/
+out/
+.nuxt/
+.output/
+.nitro/
+.vuepress/dist/
+.svelte-kit/
+**/.vitepress/dist
 *.tsbuildinfo
+build/Release
 
 # Environment & secrets (NEVER commit real values)
 .env
@@ -15,10 +28,20 @@ build/
 *.pem
 *.key
 
-# Logs
+# Logs and diagnostic reports
 logs/
 *.log
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
 
 # Editor & OS files
 .vscode/
@@ -26,18 +49,47 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 desktop.ini
+.vscode-test/
 
 # Microsoft Office temporary lock files
 ~$*.docx
 ~$*.xlsx
 ~$*.pptx
 
-# Coverage & temp files
+# Coverage & temporary files
 coverage/
+.nyc_output/
+*.lcov
 tmp/
 .cache/
+.parcel-cache/
+.grunt/
+lib-cov/
 
-# Confidential client source documents (BRD is confidential — confirm repo is private before removing)
+# Package manager caches
+.npm/
+.pnpm-store/
+.yarn-integrity
+
+# Framework and tool caches
+.vuepress/.temp/
+**/.vitepress/cache
+.docusaurus/
+.serverless/
+.fusebox/
+.dynamodb/
+.firebase/
+.tern-port
+.turbo/
+.nx/cache/
+.nx/workspace-data/
+.nx/migrate-runs/
+.astro/
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+.vite/
+
+# Confidential client source documents
 documents/
 
 # Confidential project reports
