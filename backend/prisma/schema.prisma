@@ -1,0 +1,22 @@
+// Starter Prisma schema for TableTurn Phase 1 (PostgreSQL)
+// Full domain models (outlets, menu, batches, orders, handis, banquets, day close)
+// will be added after the Day 7 Design Document is approved by the client.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Multi-tenant anchor model (BRD Annexure A.2: "Many restaurants, one system")
+model Company {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
