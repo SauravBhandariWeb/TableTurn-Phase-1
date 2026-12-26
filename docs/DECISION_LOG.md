@@ -106,6 +106,47 @@ The following points are confirmed:
 
 **SPOC Confirmation:** Saurav Bhandari is accepted by the client as the Single Point of Contact for project communication.
 
+### 6.8 Import and Load-Testing Clarifications — 26 December 2026
+
+**Source:** Written responses from Zeba Rizvi in LogicVeda Client workspace.
+
+#### 6.8.1 Section 10 Load Testing
+
+- The client confirmed that the Friday-night Aminabad workload of approximately 500 covers should be used as the test target.
+- The client did not prescribe a test duration or peak order rate.
+- The following figures are team-selected assumptions for the initial load-test profile:
+  - Test duration: 4 hours.
+  - Total workload: approximately 500 covers.
+  - Peak order rate: 5 order submissions per minute, sustained for 15 minutes.
+- These duration and order-rate figures are project assumptions, not client-prescribed or client-approved service-level commitments.
+
+#### 6.8.2 Import Exception Policy
+
+- Ambiguous or incomplete rows must be held for clarification.
+- Every such row must be included in the import report.
+- Rows must not be guessed or silently dropped.
+
+#### 6.8.3 Duplicate Menu Codes
+
+- Menu records must be matched using the combination of outlet and menu code.
+- Exact duplicate rows must be imported only once.
+- Conflicting duplicate rows must be held for manual review.
+- Existing records must not be overwritten by conflicting rows.
+
+#### 6.8.4 Advance Values
+
+- The value "paid" means that the banquet booking is paid in full.
+- A blank advance value means missing information.
+- Blank advance values must be held for clarification, not treated as zero.
+
+#### 6.8.5 Import Report Format
+
+The client requires both report formats:
+
+- Excel/CSV format.
+- PDF format.
+
+**Implementation boundary:** These clarifications are recorded for the relevant future implementation and data-loading stages. They do not expand the currently approved first slice of Companies, Outlets and Login.
 
 ## Note
 
