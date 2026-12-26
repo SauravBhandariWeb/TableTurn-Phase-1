@@ -148,6 +148,16 @@ The client requires both report formats:
 
 **Implementation boundary:** These clarifications are recorded for the relevant future implementation and data-loading stages. They do not expand the currently approved first slice of Companies, Outlets and Login.
 
+### 6.9 Final Client Confirmation — 26 December 2026, 3:41 PM
+
+**Source:** Written confirmation from Zeba Rizvi in LogicVeda Client workspace.
+
+- Zeba confirmed that the eight clarification points and five additional answers have been recorded and are agreed.
+- Zeba confirmed that the first-slice scope of Companies, Outlets and Login is agreed.
+- Zeba stated that she had nothing further to add at this stage.
+- This confirmation does not expand the approved first-slice implementation scope.
+- Any development beyond the first slice still requires further written client approval.
+
 ## Note
 
 These entries record client clarifications, design review feedback, assumptions and approval status.
