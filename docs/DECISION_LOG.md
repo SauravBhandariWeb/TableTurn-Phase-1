@@ -68,10 +68,24 @@ November 2026 to February 2027.
 
 ### 6.5 Approval Status
 
-- The revised design document must address all the above points.
-- These changes have been requested by the client and are pending review.
-- Written client approval is still required before development proceeds beyond the first slice.
+- The revised design and first-slice scope were presented to Zeba Rizvi for review.
+- Zeba initially requested the changes listed above.
+- The requested changes and assumptions have been recorded in this decision log.
+- Written approval for the first slice was subsequently received on 26 December 2026.
+- Approval is limited to Companies, Outlets and Login.
+
+### 6.6 First-Slice Design Approval — 26 December 2026
+
+**Source:** Written approval from Zeba Rizvi in LogicVeda Client workspace.
+
+- Zeba Rizvi approved the design for the first implementation slice on 26 December 2026 at 2:49 PM.
+- The approval was based on the summary shared in the client workspace. Zeba stated that she had not yet reviewed the document itself.
+- The approved first slice is limited to Companies, Outlets and Login.
+- The approval does not authorize development beyond the first slice.
+- Any work beyond the first slice requires further written client approval.
 
 ## Note
 
-These entries record client clarifications and design review feedback. The design document still requires separate written client approval before development goes beyond the first slice.
+These entries record client clarifications, design review feedback, assumptions and approval status.
+
+The first-slice design for Companies, Outlets and Login has received written client approval. Development must remain within this approved scope. No work beyond the first slice may proceed until further written approval is received from the client.
