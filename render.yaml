@@ -1,5 +1,4 @@
 # Render Deployment Blueprint for TableTurn Phase 1
-# Deploys the Node.js 22 + TypeScript backend as a Render Web Service.
 
 services:
   - type: web
@@ -16,7 +15,7 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: CORS_ORIGIN
-        value: http://localhost:5173
+        value: https://tableturn-frontend-r3ts.onrender.com
 
   - type: web
     name: tableturn-frontend
@@ -26,7 +25,7 @@ services:
     staticPublishPath: dist
     envVars:
       - key: VITE_API_BASE_URL
-        sync: false
+        value: https://tableturn-backend-eckw.onrender.com
     routes:
       - type: rewrite
         source: /*
