@@ -84,6 +84,29 @@ November 2026 to February 2027.
 - The approval does not authorize development beyond the first slice.
 - Any work beyond the first slice requires further written client approval.
 
+### 6.7 Client Confirmation and SPOC Acceptance — 26 December 2026
+
+**Source:** Written confirmation from Zeba Rizvi in LogicVeda Client workspace.
+
+Zeba Rizvi confirmed that the team's understanding of all eight clarification points is correct and accepted Saurav Bhandari as the Single Point of Contact (SPOC).
+
+The following points are confirmed:
+
+1. **Handi Collection:** A handi booked at one outlet must be collected from that outlet only.
+2. **Banquet Packages:**
+   - Silver: 1 biryani, 2 curries, 1 kebab, 2 breads and 1 dessert.
+   - Gold: Silver package plus 1 additional kebab and 1 additional dessert.
+   - Platinum: Gold package plus galouti and nihari.
+3. **Half-Plate Pricing:** "Half avl" means a half plate is available at 60% of the full-plate price, rounded to the nearest Rs 10.
+4. **Banquet Guest Count:** For a guest-count range, use the higher number.
+5. **Banquet Dates:** Dates without a year belong to the November 2026 to February 2027 wedding season.
+6. **Biryani Dum Batches:** Sales must stop when a dum batch is exhausted.
+7. **First-Slice Scope:** The first slice covers only Companies, Outlets and Login.
+8. **Outlet-Level Isolation:** Outlet data, including Hazratganj handi stock, must remain separate.
+
+**SPOC Confirmation:** Saurav Bhandari is accepted by the client as the Single Point of Contact for project communication.
+
+
 ## Note
 
 These entries record client clarifications, design review feedback, assumptions and approval status.
