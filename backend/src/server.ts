@@ -18,6 +18,11 @@ io.on("connection", (socket) => {
   socket.emit("connected", { service: "tableturn-backend" });
 });
 
+server.on("error", (error: NodeJS.ErrnoException) => {
+  console.error("Server error:", error.message);
+  process.exit(1);
+});
+
 server.listen(env.port, () => {
   console.log(`TableTurn backend listening on http://localhost:${env.port}`);
 });
@@ -31,3 +36,6 @@ function shutdown() {
 
 process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
+process.on("unhandledRejection", (reason) => {
+  console.error("Unhandled promise rejection:", reason instanceof Error ? reason.message : reason);
+});

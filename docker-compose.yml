@@ -1,25 +1,57 @@
-# TableTurn local development services
+# TableTurn local development and staging-parity services
+# Default `docker compose up --build` starts the backend service on port 10000
+# without requiring PostgreSQL or Redis.
+# Use `docker compose --profile full up --build` to include PostgreSQL and Redis.
 
 services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: tableturn-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${PORT:-10000}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:5173}
+      DATABASE_URL: ${DATABASE_URL:-}
+      REDIS_URL: ${REDIS_URL:-}
+    ports:
+      - "${PORT:-10000}:10000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:' + (process.env.PORT || 10000) + '/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
   postgres:
+    profiles: ["full"]
     image: postgres:16-alpine
     container_name: tableturn-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in .env}
-      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in .env}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-tableturn}
+      POSTGRES_USER: ${POSTGRES_USER:-tableturn}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env when using the full profile}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - tableturn_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tableturn} -d ${POSTGRES_DB:-tableturn}"]
       interval: 10s
       timeout: 5s
       retries: 5
 
   redis:
+    profiles: ["full"]
     image: redis:7-alpine
     container_name: tableturn-redis
     restart: unless-stopped
@@ -33,26 +65,6 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: tableturn-backend
-    restart: unless-stopped
-    environment:
-      NODE_ENV: production
-      PORT: 4000
-      CORS_ORIGIN: http://localhost:5173
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      REDIS_URL: redis://redis:6379
-    ports:
-      - "4000:4000"
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
 
 volumes:
   tableturn_postgres_data:

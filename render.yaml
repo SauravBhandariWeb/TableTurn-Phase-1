@@ -1,42 +1,22 @@
-# Render Deployment Blueprint (Preparation Only — Do NOT deploy yet)
-# Reference: LogicVeda BRD Annexure A.1 (hosted on Render)
-
-databases:
-  - name: tableturn-db
-    databaseName: tableturn
-    user: tableturn
-    plan: free
+# Render Deployment Blueprint for TableTurn Phase 1
+# Deploys the Node.js 22 + TypeScript backend as a Render Web Service.
 
 services:
-  - type: redis
-    name: tableturn-redis
-    plan: free
-    ipAllowList: []
-
   - type: web
     name: tableturn-backend
-    runtime: docker
+    runtime: node
     rootDir: backend
     plan: free
+    buildCommand: npm ci && npx prisma generate && npm run build
+    startCommand: npm start
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: 4000
-      - key: DATABASE_URL
-        fromDatabase:
-          name: tableturn-db
-          property: connectionString
-      - key: REDIS_URL
-        fromService:
-          type: redis
-          name: tableturn-redis
-          property: connectionString
-      - key: JWT_SECRET
-        generateValue: true
+      - key: NODE_VERSION
+        value: "22"
       - key: CORS_ORIGIN
-        sync: false
+        value: http://localhost:5173
 
   - type: web
     name: tableturn-frontend

@@ -1,5 +1,5 @@
 import cors from "cors";
-import express, { Request, Response } from "express";
+import express, { NextFunction, Request, Response } from "express";
 import helmet from "helmet";
 import { env } from "./config/env";
 
@@ -15,10 +15,11 @@ export function createApp() {
   );
   app.use(express.json({ limit: "1mb" }));
 
-  // Fixed health-check endpoint required by LogicVeda BRD Annexure A.3
+  // Health-check endpoint (independent of external database/Redis services)
   const healthCheck = (_req: Request, res: Response) => {
     res.status(200).json({
-      status: "ok",
+      status: "success",
+      message: "TableTurn API is running",
       service: "tableturn-backend",
       version: "1.0.0",
       timestamp: new Date().toISOString(),
@@ -27,8 +28,17 @@ export function createApp() {
 
   app.get("/health", healthCheck);
   app.get("/api/v1/health", healthCheck);
+
   app.use((_req: Request, res: Response) => {
-    res.status(404).json({ error: "Not found" });
+    res.status(404).json({ status: "error", error: "Not found" });
+  });
+
+  app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+    console.error("Unhandled request error:", err.message);
+    res.status(500).json({
+      status: "error",
+      message: "Internal server error",
+    });
   });
 
   return app;
