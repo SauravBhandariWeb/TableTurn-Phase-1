@@ -163,3 +163,28 @@ The client requires both report formats:
 These entries record client clarifications, design review feedback, assumptions and approval status.
 
 The first-slice design for Companies, Outlets and Login has received written client approval. Development must remain within this approved scope. No work beyond the first slice may proceed until further written approval is received from the client.
+
+## Future Change Requests – 30 December 2026
+
+### 1. Online Banquet Calendar
+
+- Requested by: Sajid Rizvi
+- Request: Add an online banquet calendar allowing customers to view venue availability and book venues themselves.
+- Decision: Deferred to a future release.
+- Current arrangement: The banquet desk will continue handling bookings.
+- Scope impact: Requires an online calendar, venue availability management, customer booking functionality and booking management.
+- Reason: Protect the approved first-release scope and delivery timeline (Companies, Outlets and Login).
+- Revisit: After completion of the first release.
+- Status: Future request only. Not approved for current implementation.
+
+### 2. Friday Nihari Advance Reservation
+
+- Requested by: Zeba Rizvi
+- Request: Allow customers to reserve a table for Friday Nihari one week in advance, with the required Nihari quantity kept aside.
+- Preliminary estimated effort: Approximately 5 person-days.
+- Risks: Stock conflicts with regular counter sales, over-reservation, cancellation handling and incorrect availability.
+- Scope impact: No approved first-slice features will be removed. Including the feature would require additional development time.
+- Decision: Deferred to a future release.
+- Reason: Protect the approved first-slice scope (Companies, Outlets and Login) and delivery timeline.
+- Client confirmation: Zeba Rizvi accepted the recommendation to defer.
+- Status: Not approved for current implementation.
