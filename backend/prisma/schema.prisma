@@ -1,7 +1,3 @@
-// Starter Prisma schema for TableTurn Phase 1 (PostgreSQL)
-// Full domain models (outlets, menu, batches, orders, handis, banquets, day close)
-// will be added after the Day 7 Design Document is approved by the client.
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -11,7 +7,15 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Multi-tenant anchor model (BRD Annexure A.2: "Many restaurants, one system")
+enum StaffRole {
+  ADMINISTRATOR
+  OUTLET_MANAGER
+  WAITER
+  CASHIER
+  BANQUET_DESK
+  VIEWER
+}
+
 model Company {
   id        String   @id @default(cuid())
   name      String
@@ -19,4 +23,62 @@ model Company {
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  outlets   Outlet[]
+  staff     Staff[]
+  stations  Station[]
+}
+
+model Outlet {
+  id        String   @id @default(cuid())
+  companyId String
+  name      String
+  code      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  company   Company   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  staff     Staff[]
+  stations  Station[]
+
+  @@unique([companyId, code])
+  @@unique([id, companyId])
+  @@index([companyId])
+}
+
+model Station {
+  id        String   @id @default(cuid())
+  companyId String
+  outletId  String
+  name      String
+  code      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  outlet    Outlet   @relation(fields: [outletId, companyId], references: [id, companyId], onDelete: Restrict)
+
+  @@unique([outletId, code])
+  @@index([companyId, outletId])
+}
+
+model Staff {
+  id           String    @id @default(cuid())
+  companyId    String
+  outletId     String?
+  fullName     String
+  loginId      String
+  passwordHash String
+  role         StaffRole
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  company      Company   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  outlet       Outlet?   @relation(fields: [outletId, companyId], references: [id, companyId], onDelete: Restrict)
+
+  @@unique([companyId, loginId])
+  @@index([companyId, outletId])
 }
