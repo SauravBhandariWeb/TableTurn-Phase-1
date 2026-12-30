@@ -1,3 +1,6 @@
+// TableTurn Phase 1 - Multi-Tenant Foundation
+// Week 2: Company, Outlet, Station, Staff and Sessions
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -16,6 +19,7 @@ enum StaffRole {
   VIEWER
 }
 
+// Top-level tenant
 model Company {
   id        String   @id @default(cuid())
   name      String
@@ -24,11 +28,12 @@ model Company {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  outlets   Outlet[]
-  staff     Staff[]
-  stations  Station[]
+  outlets  Outlet[]
+  staff    Staff[]
+  stations Station[]
 }
 
+// Each outlet belongs to exactly one company
 model Outlet {
   id        String   @id @default(cuid())
   companyId String
@@ -38,15 +43,17 @@ model Outlet {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  company   Company   @relation(fields: [companyId], references: [id], onDelete: Restrict)
-  staff     Staff[]
-  stations  Station[]
+  company  Company   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  staff    Staff[]
+  stations Station[]
 
   @@unique([companyId, code])
   @@unique([id, companyId])
   @@index([companyId])
 }
 
+// Minimal station model for the Week 2 requirement.
+// Kitchen workflows and tickets are not implemented here.
 model Station {
   id        String   @id @default(cuid())
   companyId String
@@ -57,13 +64,14 @@ model Station {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  company   Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
-  outlet    Outlet   @relation(fields: [outletId, companyId], references: [id, companyId], onDelete: Restrict)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  outlet  Outlet  @relation(fields: [outletId, companyId], references: [id, companyId], onDelete: Restrict)
 
   @@unique([outletId, code])
   @@index([companyId, outletId])
 }
 
+// Staff login and access assignment
 model Staff {
   id           String    @id @default(cuid())
   companyId    String
@@ -76,9 +84,24 @@ model Staff {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  company      Company   @relation(fields: [companyId], references: [id], onDelete: Restrict)
-  outlet       Outlet?   @relation(fields: [outletId, companyId], references: [id, companyId], onDelete: Restrict)
+  company  Company        @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  outlet   Outlet?        @relation(fields: [outletId, companyId], references: [id, companyId], onDelete: Restrict)
+  sessions StaffSession[]
 
   @@unique([companyId, loginId])
   @@index([companyId, outletId])
+}
+
+// Stores only token hashes, never raw session tokens
+model StaffSession {
+  id        String    @id @default(cuid())
+  staffId   String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  staff Staff @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([staffId, expiresAt])
 }
