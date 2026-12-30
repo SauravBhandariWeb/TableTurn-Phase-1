@@ -1,21 +1,27 @@
 import cors from "cors";
 import express, { NextFunction, Request, Response } from "express";
 import helmet from "helmet";
+
 import { env } from "./config/env";
+import authRoutes from "./routes/auth.routes";
+import outletRoutes from "./routes/outlet.routes";
+import staffRoutes from "./routes/staff.routes";
 
 export function createApp() {
   const app = express();
 
   app.use(helmet());
+
   app.use(
     cors({
       origin: env.corsOrigin,
       credentials: true,
     }),
   );
+
   app.use(express.json({ limit: "1mb" }));
 
-  // Health-check endpoint (independent of external database/Redis services)
+  // Health-check endpoints
   const healthCheck = (_req: Request, res: Response) => {
     res.status(200).json({
       status: "success",
@@ -29,17 +35,30 @@ export function createApp() {
   app.get("/health", healthCheck);
   app.get("/api/v1/health", healthCheck);
 
-  app.use((_req: Request, res: Response) => {
-    res.status(404).json({ status: "error", error: "Not found" });
-  });
+  // Authentication routes
+  app.use("/api/v1/auth", authRoutes);
+  app.use("/api/v1/outlets", outletRoutes);
+  app.use("/api/v1/staff", staffRoutes);
 
-  app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
-    console.error("Unhandled request error:", err.message);
-    res.status(500).json({
+  // Unknown route handler
+  app.use((_req: Request, res: Response) => {
+    res.status(404).json({
       status: "error",
-      message: "Internal server error",
+      error: "Not found",
     });
   });
+
+  // Central error handler
+  app.use(
+    (err: Error, _req: Request, res: Response, _next: NextFunction) => {
+      console.error("Unhandled request error:", err.message);
+
+      res.status(500).json({
+        status: "error",
+        message: "Internal server error",
+      });
+    },
+  );
 
   return app;
 }
