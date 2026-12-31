@@ -1,6 +1,5 @@
-// Starter Prisma schema for TableTurn Phase 1 (PostgreSQL)
-// Full domain models (outlets, menu, batches, orders, handis, banquets, day close)
-// will be added after the Day 7 Design Document is approved by the client.
+// Prisma schema for TableTurn Phase 1 (PostgreSQL)
+// Multi-tenant restaurant ordering, outlet menu, portions, time slots, choices, and kitchen routing.
 
 generator client {
   provider = "prisma-client-js"
@@ -13,10 +12,156 @@ datasource db {
 
 // Multi-tenant anchor model (BRD Annexure A.2: "Many restaurants, one system")
 model Company {
-  id        String   @id @default(cuid())
-  name      String
-  slug      String   @unique
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id             String         @id @default(cuid())
+  name           String
+  slug           String         @unique
+  isActive       Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  outlets        Outlet[]
+  menuCategories MenuCategory[]
+  menuItems      MenuItem[]
+}
+
+model Outlet {
+  id              String           @id @default(cuid())
+  companyId       String
+  code            String           // AMINABAD, HAZRATGANJ, GOMTINAGAR
+  name            String           // Aminabad, Hazratganj, Gomti Nagar
+  isActive        Boolean          @default(true)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  company         Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  kitchenStations KitchenStation[]
+  outletMenuItems OutletMenuItem[]
+
+  @@unique([companyId, code])
+}
+
+model KitchenStation {
+  id              String           @id @default(cuid())
+  outletId        String
+  code            String           // DUM, MAIN, SWEET, TANDOOR, TAWA
+  name            String           // Dum, Main, Sweet, Tandoor, Tawa
+  screenCode      String?
+  isActive        Boolean          @default(true)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  outlet          Outlet           @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  outletMenuItems OutletMenuItem[]
+
+  @@unique([outletId, code])
+}
+
+model MenuCategory {
+  id        String     @id @default(cuid())
+  companyId String
+  code      String     // BIRYANI, HANDI, KEBAB, CURRY, BREAD, DESSERT
+  name      String     // Biryani, Handi, Kebab, Curry, Bread, Dessert
+  sortOrder Int        @default(0)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  company   Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  menuItems MenuItem[]
+
+  @@unique([companyId, code])
+}
+
+model MenuItem {
+  id           String            @id @default(cuid())
+  companyId    String
+  categoryId   String
+  name         String            // Canonical dish name from client menu
+  description  String?
+  isBiryani    Boolean           @default(false)
+  biryaniType  String?           // MUTTON, CHICKEN, VEG
+  isActive     Boolean           @default(true)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  company      Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  category     MenuCategory      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  outletItems  OutletMenuItem[]
+  choiceGroups MenuChoiceGroup[]
+
+  @@unique([companyId, name])
+}
+
+model OutletMenuItem {
+  id              String            @id @default(cuid())
+  outletId        String
+  menuItemId      String
+  stationId       String
+  code            String            // Client Excel CODE e.g. ND501
+  fullPrice       Int               // Base full-plate price in INR
+  halfPrice       Int?              // Half-plate price in INR (explicit or 60% rounded to nearest 10)
+  isHalfAvailable Boolean           @default(false)
+  isHalfInferred  Boolean           @default(false) // True when "half avl" rule from DECISION_LOG.md is applied
+  activeRule      String            @default("Y") // Y, FRI_ONLY, FRI_SUN_MORNING, N
+  isActive        Boolean           @default(true)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  outlet          Outlet            @relation(fields: [outletId], references: [id], onDelete: Cascade)
+  menuItem        MenuItem          @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  kitchenStation  KitchenStation    @relation(fields: [stationId], references: [id], onDelete: Restrict)
+  portions        MenuItemPortion[]
+  timeSlots       MenuTimeSlot[]
+
+  @@unique([outletId, code])
+  @@unique([outletId, menuItemId])
+}
+
+model MenuItemPortion {
+  id               String         @id @default(cuid())
+  outletMenuItemId String
+  code             String         // FULL, HALF
+  label            String         // Full, Half
+  price            Int            // Price in INR for this outlet & portion
+  plateDeduction   Decimal        @default(1.0) @db.Decimal(4, 2) // 1.0, 0.6, 6.0, 15.0
+  isDefault        Boolean        @default(false)
+  isAvailable      Boolean        @default(true)
+  outletMenuItem   OutletMenuItem @relation(fields: [outletMenuItemId], references: [id], onDelete: Cascade)
+
+  @@unique([outletMenuItemId, code])
+}
+
+model MenuTimeSlot {
+  id               String         @id @default(cuid())
+  outletMenuItemId String
+  code             String         // ALL_DAY, FRI_SUN_MORNING, FRI_ONLY, LUNCH, DINNER
+  label            String         // e.g. "All Day", "Fri & Sun Morning (07:00-11:30)"
+  daysOfWeek       String[]       // ["MON","TUE","WED","THU","FRI","SAT","SUN"]
+  startTime        String         // HH:mm e.g. "07:00"
+  endTime          String         // HH:mm e.g. "11:30"
+  priceOverride    Int?           // Optional slot-specific price override in INR
+  isAvailable      Boolean        @default(true)
+  outletMenuItem   OutletMenuItem @relation(fields: [outletMenuItemId], references: [id], onDelete: Cascade)
+
+  @@unique([outletMenuItemId, code])
+}
+
+model MenuChoiceGroup {
+  id         String             @id @default(cuid())
+  menuItemId String
+  name       String             // e.g. "Spice Level", "Accompaniment"
+  isRequired Boolean            @default(false)
+  minSelect  Int                @default(0)
+  maxSelect  Int                @default(1)
+  sortOrder  Int                @default(0)
+  menuItem   MenuItem           @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  options    MenuChoiceOption[]
+
+  @@unique([menuItemId, name])
+}
+
+model MenuChoiceOption {
+  id            String          @id @default(cuid())
+  choiceGroupId String
+  name          String
+  priceDelta    Int             @default(0)
+  isDefault     Boolean         @default(false)
+  isAvailable   Boolean         @default(true)
+  sortOrder     Int             @default(0)
+  choiceGroup   MenuChoiceGroup @relation(fields: [choiceGroupId], references: [id], onDelete: Cascade)
+
+  @@unique([choiceGroupId, name])
 }

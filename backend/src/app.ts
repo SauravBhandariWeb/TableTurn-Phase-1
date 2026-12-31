@@ -2,6 +2,7 @@ import cors from "cors";
 import express, { NextFunction, Request, Response } from "express";
 import helmet from "helmet";
 import { env } from "./config/env";
+import { menuRouter } from "./routes/menuRoutes";
 
 export function createApp() {
   const app = express();
@@ -28,6 +29,7 @@ export function createApp() {
 
   app.get("/health", healthCheck);
   app.get("/api/v1/health", healthCheck);
+  app.use("/api/v1", menuRouter);
 
   app.use((_req: Request, res: Response) => {
     res.status(404).json({ status: "error", error: "Not found" });
