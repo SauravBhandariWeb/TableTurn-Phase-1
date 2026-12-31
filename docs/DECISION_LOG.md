@@ -213,3 +213,29 @@ The first-slice design for Companies, Outlets and Login has received written cli
 **Status:** Production database and hosting approval pending.
 
 **Next Action:** Obtain written confirmation from Zeba Rizvi before provisioning production infrastructure.
+
+## Menu Management Scope Decision — 31 December 2026
+
+**Source:** Written confirmation from Zeba Rizvi in the LogicVeda Client workspace.
+
+### Client Confirmation
+
+- Menu Management is not approved for the current release.
+- Menu Management must not be integrated or deployed with the Companies, Outlets and Login scope.
+- The existing approved first-slice scope remains unchanged:
+  - Companies
+  - Outlets
+  - Login and Authentication
+- Additional Menu Management work must remain separate from the release branch.
+- No integration or deployment of Menu Management is permitted until written approval is received from the client.
+
+### Implementation Impact
+
+- Continue development only within the approved Companies, Outlets and Login scope.
+- Preserve the additional Menu Management implementation separately.
+- Do not apply its Prisma migrations or add its APIs and frontend components to the current release.
+- Revisit Menu Management only after receiving written client approval.
+
+**Status:** Deferred to a future release. Not approved for current implementation.
+
+**Next Action:** Continue the approved first-slice development and obtain written approval before integrating Menu Management.
