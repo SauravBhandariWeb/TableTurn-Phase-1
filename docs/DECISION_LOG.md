@@ -156,7 +156,7 @@ The client requires both report formats:
 - Zeba confirmed that the first-slice scope of Companies, Outlets and Login is agreed.
 - Zeba stated that she had nothing further to add at this stage.
 - This confirmation does not expand the approved first-slice implementation scope.
-- Any development beyond the first slice still requires further written client approval.
+- Any development beyond the first slice still requires further written approval.
 
 ## Note
 
@@ -188,3 +188,54 @@ The first-slice design for Companies, Outlets and Login has received written cli
 - Reason: Protect the approved first-slice scope (Companies, Outlets and Login) and delivery timeline.
 - Client confirmation: Zeba Rizvi accepted the recommendation to defer.
 - Status: Not approved for current implementation.
+
+---
+
+## Production Database and Hosting — 31 December 2026
+
+**Source:** Written confirmation from Zeba Rizvi.
+
+### Client Confirmation
+
+- The production hosting budget has not yet been decided.
+- The cloud hosting provider has not yet been selected.
+- No paid production resources are approved at this stage.
+- Development must continue using the existing local PostgreSQL setup.
+- No production database or hosting may be provisioned until written confirmation is received from the client.
+
+### Implementation Impact
+
+- Continue local backend and frontend development using the existing PostgreSQL setup.
+- Do not purchase or provision paid production database or hosting resources.
+- Do not configure production infrastructure without written client approval.
+- Revisit the production deployment plan after the client confirms the hosting provider and budget.
+
+**Status:** Production database and hosting approval pending.
+
+**Next Action:** Obtain written confirmation from Zeba Rizvi before provisioning production infrastructure.
+
+## Menu Management Scope Decision — 31 December 2026
+
+**Source:** Written confirmation from Zeba Rizvi in the LogicVeda Client workspace.
+
+### Client Confirmation
+
+- Menu Management is not approved for the current release.
+- Menu Management must not be integrated or deployed with the Companies, Outlets and Login scope.
+- The existing approved first-slice scope remains unchanged:
+  - Companies
+  - Outlets
+  - Login and Authentication
+- Additional Menu Management work must remain separate from the release branch.
+- No integration or deployment of Menu Management is permitted until written approval is received from the client.
+
+### Implementation Impact
+
+- Continue development only within the approved Companies, Outlets and Login scope.
+- Preserve the additional Menu Management implementation separately.
+- Do not apply its Prisma migrations or add its APIs and frontend components to the current release.
+- Revisit Menu Management only after receiving written client approval.
+
+**Status:** Deferred to a future release. Not approved for current implementation.
+
+**Next Action:** Continue the approved first-slice development and obtain written approval before integrating Menu Management.

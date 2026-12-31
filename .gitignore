@@ -94,3 +94,4 @@ documents/
 
 # Confidential project reports
 reports/
+**/.claude/settings.local.json

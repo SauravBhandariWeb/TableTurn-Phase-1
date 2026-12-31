@@ -43,7 +43,7 @@ TableTurn-Phase-1/
 ├── frontend/                # React 18 + Vite + TypeScript frontend
 ├── .env.example             # Root Docker Compose environment variable template
 ├── .gitignore               # Excludes node_modules, dist, .env, logs, etc.
-├── docker-compose.yml       # Docker Compose setup (backend + optional full profile)
+├── docker-compose.yml       # Docker Compose setup
 ├── render.yaml              # Render Blueprint configuration
 └── README.md                # Project documentation
 ```
@@ -61,12 +61,14 @@ TableTurn-Phase-1/
 ## Local Installation
 
 1. Clone the repository:
+
    ```bash
    git clone https://github.com/SauravBhandariWeb/TableTurn-Phase-1.git
    cd TableTurn-Phase-1
    ```
 
 2. Install backend dependencies and generate the Prisma client:
+
    ```bash
    cd backend
    npm install
@@ -74,9 +76,11 @@ TableTurn-Phase-1/
    ```
 
 3. (Optional) Configure environment variables:
+
    ```bash
    cp .env.example .env
    ```
+
    > **Note:** Never commit `.env` files to Git. The backend health-check endpoint works out of the box without requiring PostgreSQL or Redis credentials.
 
 ---
@@ -86,22 +90,31 @@ TableTurn-Phase-1/
 From the `backend/` directory:
 
 - **Development mode (watch):**
+
   ```bash
   npm run dev
   ```
+
 - **Typecheck:**
+
   ```bash
   npm run typecheck
   ```
+
 - **Build TypeScript (`dist/server.js`):**
+
   ```bash
   npm run build
   ```
+
 - **Run tests:**
+
   ```bash
   npm test
   ```
+
 - **Production start:**
+
   ```bash
   npm start
   ```
@@ -115,23 +128,29 @@ By default, the server listens on `process.env.PORT` with a local fallback port 
 From the repository root:
 
 1. Build and start the backend container:
+
    ```bash
    docker compose up --build
    ```
+
    This starts the `tableturn-backend` container on port `10000` without requiring PostgreSQL or Redis.
 
 2. Test the health endpoint:
+
    ```bash
    curl http://localhost:10000/health
    ```
 
 3. (Optional) Start with PostgreSQL and Redis (`full` profile):
+
    Copy `.env.example` to `.env`, set `POSTGRES_PASSWORD`, and run:
+
    ```bash
    docker compose --profile full up --build
    ```
 
 4. Stop containers:
+
    ```bash
    docker compose down
    ```
@@ -144,6 +163,7 @@ From the repository root:
 - **Method:** `GET`
 - **Expected Status:** `200 OK`
 - **Expected JSON Response:**
+
   ```json
   {
     "status": "success",
@@ -153,6 +173,207 @@ From the repository root:
     "timestamp": "2026-12-26T00:00:00.000Z"
   }
   ```
+
+---
+
+## Authentication and Multi-Tenant APIs
+
+All application APIs use the `/api/v1` prefix.
+
+### Authentication
+
+The authentication system uses company-scoped staff accounts and database-backed sessions.
+
+Session tokens expire after **12 hours**. Raw session tokens are returned to the client, while token hashes are stored in the database.
+
+Protected endpoints require:
+
+```http
+Authorization: Bearer <session-token>
+```
+
+#### POST `/api/v1/auth/login`
+
+Authenticates a staff member using their company slug and login credentials.
+
+Request:
+
+```json
+{
+  "companySlug": "nawabi-dastarkhwan",
+  "loginId": "your-login-id",
+  "password": "your-password"
+}
+```
+
+Successful response (`200 OK`):
+
+```json
+{
+  "status": "success",
+  "data": {
+    "token": "<session-token>",
+    "expiresAt": "<session-expiry-timestamp>",
+    "staff": {
+      "id": "<staff-id>",
+      "fullName": "Staff Name",
+      "loginId": "your-login-id",
+      "role": "ADMINISTRATOR",
+      "companyId": "<company-id>",
+      "outletId": null,
+      "outlet": null
+    }
+  }
+}
+```
+
+Invalid credentials return `401 Unauthorized`.
+
+#### GET `/api/v1/auth/me`
+
+Returns the current authenticated staff context.
+
+Requires a valid Bearer token.
+
+#### POST `/api/v1/auth/logout`
+
+Revokes the current authenticated session.
+
+Requires a valid Bearer token.
+
+Successful response:
+
+```json
+{
+  "status": "success",
+  "message": "Logged out successfully"
+}
+```
+
+### Outlet APIs
+
+All outlet queries are scoped to the authenticated user's company.
+
+#### GET `/api/v1/outlets`
+
+**Permission:** `outlet:read`
+
+Returns outlets belonging to the authenticated company.
+
+- Company-wide users can list their company's outlets.
+- Outlet-scoped users can access only their assigned outlet.
+- Results are ordered by creation date, newest first.
+- Maximum results: 100.
+
+#### POST `/api/v1/outlets`
+
+**Permission:** `outlet:manage` (currently assigned to `ADMINISTRATOR`).
+
+Creates an outlet within the authenticated company.
+
+Request:
+
+```json
+{
+  "name": "Aminabad Outlet",
+  "code": "AMINABAD"
+}
+```
+
+Important rules:
+
+- The company ID is derived from the authenticated session, not from the request body.
+- Outlet codes are trimmed and converted to uppercase.
+- Outlet codes must be unique within the same company.
+
+Successful response: `201 Created`.
+
+Duplicate outlet codes return `409 Conflict`.
+
+#### GET `/api/v1/outlets/:outletId`
+
+**Permission:** `outlet:read`
+
+Returns an outlet only if it belongs to the authenticated user's company and permitted outlet scope.
+
+Inaccessible or nonexistent outlets return `404 Not Found`.
+
+### Staff APIs
+
+#### GET `/api/v1/staff`
+
+**Permission:** `staff:read`
+
+Returns staff accounts belonging to the authenticated company.
+
+- Company-wide users can see staff belonging to their company.
+- Outlet-scoped users can see staff assigned to their outlet.
+- Results are ordered by creation date, newest first.
+- Maximum results: 100.
+
+#### POST `/api/v1/staff`
+
+**Permission:** `staff:manage`
+
+Creates a staff account within the authenticated company.
+
+Request example:
+
+```json
+{
+  "fullName": "Staff Name",
+  "loginId": "staff-login",
+  "password": "<password-at-least-12-characters>",
+  "role": "WAITER",
+  "outletId": "<outlet-id>"
+}
+```
+
+Important rules:
+
+- The company ID is always derived from the authenticated session.
+- Outlet assignments must belong to the authenticated company.
+- Non-administrator staff must have an outlet assignment.
+- Outlet managers can create permitted staff only within their assigned outlet.
+- Outlet managers cannot create administrators or other outlet managers.
+- Duplicate login IDs within the same company return `409 Conflict`.
+
+### Current Backend Permission Configuration
+
+The following table describes the currently implemented provisional permission matrix. Final role permissions remain subject to client confirmation.
+
+| Role | Outlet Read | Outlet Manage | Staff Read | Staff Manage |
+|---|---|---|---|---|
+| ADMINISTRATOR | Yes | Yes | Yes | Yes |
+| OUTLET_MANAGER | Yes | No | Yes | Yes |
+| WAITER | Yes | No | No | No |
+| CASHIER | Yes | No | No | No |
+| BANQUET_DESK | Yes | No | No | No |
+| VIEWER | Yes | No | Yes | No |
+
+Station permissions are not included in the current permission configuration.
+
+### Multi-Tenant Security
+
+- Every authenticated staff account belongs to a company.
+- Outlet queries are restricted to the authenticated company.
+- Outlet-scoped staff are restricted to their assigned outlet.
+- Staff outlet assignments are validated against the authenticated company.
+- Client-provided company IDs cannot override the authenticated company context.
+- Cross-company resource access returns `404 Not Found`.
+
+### Common HTTP Status Codes
+
+| Status | Meaning |
+|---|---|
+| `200` | Successful request |
+| `201` | Resource created |
+| `400` | Invalid request data |
+| `401` | Authentication required or invalid credentials |
+| `403` | Insufficient permissions |
+| `404` | Resource not found or outside permitted scope |
+| `409` | Duplicate outlet code or staff login ID |
+| `500` | Internal server error |
 
 ---
 
