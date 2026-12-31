@@ -156,7 +156,7 @@ The client requires both report formats:
 - Zeba confirmed that the first-slice scope of Companies, Outlets and Login is agreed.
 - Zeba stated that she had nothing further to add at this stage.
 - This confirmation does not expand the approved first-slice implementation scope.
-- Any development beyond the first slice still requires further written client approval.
+- Any development beyond the first slice still requires further written approval.
 
 ## Note
 
@@ -188,3 +188,28 @@ The first-slice design for Companies, Outlets and Login has received written cli
 - Reason: Protect the approved first-slice scope (Companies, Outlets and Login) and delivery timeline.
 - Client confirmation: Zeba Rizvi accepted the recommendation to defer.
 - Status: Not approved for current implementation.
+
+---
+
+## Production Database and Hosting — 31 December 2026
+
+**Source:** Written confirmation from Zeba Rizvi.
+
+### Client Confirmation
+
+- The production hosting budget has not yet been decided.
+- The cloud hosting provider has not yet been selected.
+- No paid production resources are approved at this stage.
+- Development must continue using the existing local PostgreSQL setup.
+- No production database or hosting may be provisioned until written confirmation is received from the client.
+
+### Implementation Impact
+
+- Continue local backend and frontend development using the existing PostgreSQL setup.
+- Do not purchase or provision paid production database or hosting resources.
+- Do not configure production infrastructure without written client approval.
+- Revisit the production deployment plan after the client confirms the hosting provider and budget.
+
+**Status:** Production database and hosting approval pending.
+
+**Next Action:** Obtain written confirmation from Zeba Rizvi before provisioning production infrastructure.
