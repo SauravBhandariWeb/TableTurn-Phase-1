@@ -18,29 +18,49 @@ const expectedPermissions: Record<
     "outlet:manage",
     "staff:read",
     "staff:manage",
+    "menu:read",
+    "menu:manage",
+    "order:create",
+    "order:read",
+    "order:status",
+    "order:void",
   ],
 
   OUTLET_MANAGER: [
     "outlet:read",
     "staff:read",
     "staff:manage",
+    "menu:read",
+    "menu:manage",
+    "order:create",
+    "order:read",
+    "order:status",
+    "order:void",
   ],
 
   WAITER: [
     "outlet:read",
+    "menu:read",
+    "order:create",
+    "order:read",
   ],
 
   CASHIER: [
     "outlet:read",
+    "menu:read",
+    "order:create",
+    "order:read",
   ],
 
   BANQUET_DESK: [
     "outlet:read",
+    "menu:read",
   ],
 
   VIEWER: [
     "outlet:read",
     "staff:read",
+    "menu:read",
   ],
 };
 
